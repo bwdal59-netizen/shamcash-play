@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ShamCash Play — Bundle</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --card2: #1e293b;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #22c55e;
+      --accent2: #38bdf8; --gold: #f59e0b; --danger: #ef4444; --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    h1, h2, h3 { margin: 0 0 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card2); color: var(--text); margin-bottom: 10px;
+    }
+    .btn {
+      border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; cursor: pointer;
+      background: var(--accent); color: #052e16;
+    }
+    .btn.blue { background: var(--accent2); color: #082f49; }
+    .btn.gold { background: var(--gold); color: #271500; }
+    .btn.ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pill { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 12px; flex: 1; text-align: center; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px;
+    }
+    .nav button { background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; padding: 6px 8px; }
+    .nav button.active { color: var(--accent2); }
+    .bar { height: 10px; background: var(--card2); border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .bar > div { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    code { background: var(--card2); padding: 2px 6px; border-radius: 6px; font-size: 11px; word-break: break-all; }
+    .qr-box { width: 170px; height: 170px; margin: 10px auto; border-radius: 12px; background: #fff; padding: 8px; display: flex; align-items: center; justify-content: center; }
+    .qr-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .step { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 6px; text-align: center; font-size: 12px; }
+    .step.done { border-color: var(--accent); background: rgba(34,197,94,0.16); }
+    .step.boom { border-color: var(--danger); background: rgba(239,68,68,0.18); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="walletBar" class="card" style="display:none;">
+      <div class="between" style="margin-bottom:8px;">
+        <strong>ShamCash Play</strong>
+        <span class="muted" id="headerId"></span>
+      </div>
+      <div class="row">
+        <div class="pill">لعب: <strong id="balPlay">0</strong></div>
+        <div class="pill">سحب: <strong id="balWith">0</strong></div>
+        <button class="btn" onclick="showTab('deposit')">+ إيداع</button>
+      </div>
+    </div>
+
+    <section id="tab-auth" class="card">
+      <h2>إنشاء حساب / تسجيل الدخول</h2>
+      <p class="muted">الاسم، الآيدي المولّد تلقائياً، حساب Google، وكلمة المرور.</p>
+      <label class="muted">الاسم الكامل</label>
+      <input id="authName" placeholder="مثال: أحمد محمد" />
+      <label class="muted">الآيدي (ID)</label>
+      <div class="row" style="margin-bottom:10px;">
+        <input id="authId" readonly style="margin-bottom:0; flex:1;" />
+        <button class="btn ghost" onclick="copyText(document.getElementById('authId').value)">نسخ</button>
+      </div>
+      <label class="muted">حساب Google</label>
+      <input id="authGoogle" type="email" placeholder="name@gmail.com" />
+      <label class="muted">كلمة المرور</label>
+      <input id="authPass" type="password" placeholder="••••••••" />
+      <button class="btn blue" style="width:100%" onclick="saveAuth()">دخول / حفظ الحساب</button>
+    </section>
+
+    <section id="tab-games" style="display:none;">
+      <div class="card">
+        <h3>الألعاب والعلب</h3>
+        <div class="grid" id="gamesList"></div>
+      </div>
+
+      <div id="chickenBox" class="card" style="display:none;">
+        <div class="between">
+          <strong>تشيكن رود (8 خطوات)</strong>
+          <button class="btn ghost" onclick="closeChicken()">إغلاق</button>
+        </div>
+        <p class="muted" id="chickenStatus">اختر رهاناً (100+ ل.س جديد) وابدأ العبور.</p>
+        <div class="row" style="margin-bottom:8px;">
+          <button class="btn ghost" onclick="startChicken(100)">رهان 100</button>
+          <button class="btn ghost" onclick="startChicken(250)">رهان 250</button>
+          <button class="btn gold" id="cashoutBtn" disabled onclick="cashoutChicken()">سحب الآن</button>
+        </div>
+        <div class="steps" id="chickenSteps"></div>
+        <button class="btn blue" id="stepBtn" disabled style="width:100%" onclick="nextChickenStep()">تقدّم للخطوة التالية</button>
+      </div>
+    </section>
+
+    <section id="tab-deposit" class="card" style="display:none;">
+      <h2>إيداع عبر شام كاش</h2>
+      <p class="muted">يرجى من العميل إيداع <strong>1,000 ليرة جديد</strong> كحد أدنى عبر شام كاش وإرسال رقم العملية؛ وعند التحقق سيتم تعبئة رصيدك للعبة.</p>
+      <div class="qr-box">
+        <img src="assets/shamcash-qr.jpg" alt="QR شام كاش" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'ضع shamcash-qr.jpg في assets/',style:'color:#0f172a;font-size:12px;text-align:center'}))" />
+      </div>
+      <div class="muted">المستلم: <strong>عبد الرحمن عمر الابراهيم</strong></div>
+      <div class="between" style="margin:6px 0 12px;">
+        <code>ee3c281a2660e0f0ef4683f320fc9c15</code>
+        <button class="btn ghost" onclick="copyText('ee3c281a2660e0f0ef4683f320fc9c15')">نسخ</button>
+      </div>
+      <label class="muted">المبلغ (ل.س جديد — حد أدنى 1,000)</label>
+      <input id="depAmt" type="number" min="1000" value="1000" />
+      <label class="muted">رقم العملية (TX ID)</label>
+      <input id="depTx" placeholder="أدخل رقم العملية" />
+      <button class="btn" style="width:100%" onclick="submitDeposit()">إرسال طلب التعبئة</button>
+      <div id="depLog" class="muted" style="margin-top:10px;"></div>
+    </section>
+
+    <section id="tab-profile" class="card" style="display:none;">
+      <h2>الملف الشخصي والسحب</h2>
+      <div id="profileInfo" class="muted" style="margin-bottom:10px;"></div>
+      <div class="muted">التقدّم نحو الحد الأدنى للسحب (250,000 ل.س جديد): <strong id="wPct">0%</strong></div>
+      <div class="bar"><div id="wBar"></div></div>
+      <button id="withdrawBtn" class="btn gold" style="width:100%; margin-top:8px;" disabled onclick="requestWithdraw()">طلب سحب (≥ 250,000)</button>
+      <div class="card" style="margin-top:12px; background:var(--card2);">
+        <strong>الدعم والتواصل المباشر</strong>
+        <div class="between" style="margin-top:6px;">
+          <span>0996254217</span>
+          <button class="btn ghost" onclick="copyText('0996254217')">نسخ الرقم</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav" id="bottomNav" style="display:none;">
+    <button data-t="games" class="active" onclick="showTab('games')">الألعاب</button>
+    <button data-t="deposit" onclick="showTab('deposit')">الإيداع</button>
+    <button data-t="profile" onclick="showTab('profile')">الملف</button>
+    <button data-t="auth" onclick="showTab('auth')">الحساب</button>
+  </nav>
+
+  <!-- الملفات المدمجة (للتصدير أو الفك التلقائي) -->
+  <script id="pkg-json" type="application/json">
+  {
+    "name": "shamcash-play",
+    "version": "1.0.0",
+    "private": true,
+    "dependencies": {
+      "@capacitor/core": "^6.0.0",
+      "@capacitor/android": "^6.0.0"
+    }
+  }
+  </script>
+  <script id="cap-json" type="application/json">
+  {
+    "appId": "com.shamcashplay.app",
+    "appName": "ShamCash Play",
+    "webDir": "www",
+    "server": { "androidScheme": "https" }
+  }
+  </script>
+  <script id="gh-workflow" type="text/plain">
+name: ShamCash Play APK
+on: [workflow_dispatch, push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: actions/setup-java@v4
+        with: { distribution: "temurin", java-version: "17" }
+      - uses: android-actions/setup-android@v3
+      - run: npm install && npx cap add android && npx cap sync android
+      - run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShamCashPlay-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  </script>
+
+  <script>
+    const MIN_DEP = 1000, MIN_WD = 250000;
+    const STEPS = [1.2, 1.5, 1.9, 2.4, 3.1, 4.0, 5.5, 8.0];
+    const SURVIVAL = [0.76, 0.72, 0.68, 0.63, 0.58, 0.52, 0.45, 0.38];
+
+    let state = JSON.parse(localStorage.getItem('scp_state') || 'null') || {
+      user: null, playable: 0, withdrawable: 0, deposits: []
+    };
+    let cGame = null;
+
+    function save() { localStorage.setItem('scp_state', JSON.stringify(state)); renderWallet(); }
+    function copyText(t) { navigator.clipboard?.writeText(t); alert('تم النسخ: ' + t); }
+
+    function initAuthId() {
+      const existing = state.user?.id;
+      document.getElementById('authId').value = existing || ('SCP-' + Math.floor(100000 + Math.random() * 900000));
+      if (state.user) {
+        authName.value = state.user.name || '';
+        authGoogle.value = state.user.google || '';
+      }
+    }
+
+    function saveAuth() {
+      const name = authName.value.trim();
+      const google = authGoogle.value.trim();
+      const pass = authPass.value;
+      if (!name || !google || pass.length < 4) return alert('أدخل الاسم وحساب Google وكلمة مرور صالحة.');
+      state.user = { id: authId.value, name, google };
+      if (!state.playable && !state.withdrawable && state.deposits.length === 0) state.playable = 1000;
+      save();
+      walletBar.style.display = 'block';
+      bottomNav.style.display = 'flex';
+      showTab('games');
+    }
+
+    function showTab(t) {
+      ['auth','games','deposit','profile'].forEach(k => {
+        document.getElementById('tab-' + k).style.display = (k === t) ? 'block' : 'none';
+      });
+      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+      if (t === 'profile') renderProfile();
+    }
+
+    function renderWallet() {
+      if (!state.user) return;
+      headerId.textContent = state.user.id;
+      balPlay.textContent = state.playable.toLocaleString();
+      balWith.textContent = state.withdrawable.toLocaleString();
+      const pct = Math.min(100, (state.withdrawable / MIN_WD) * 100);
+      wPct.textContent = pct.toFixed(1) + '%';
+      wBar.style.width = pct + '%';
+      withdrawBtn.disabled = state.withdrawable < MIN_WD;
+      depLog.innerHTML = state.deposits.slice(-5).reverse().map(d =>
+        `<div>#${d.tx} — ${d.amt} ل.س جديد (${d.status})</div>`
+      ).join('');
+    }
+
+    function renderProfile() {
+      if (!state.user) return;
+      profileInfo.innerHTML = `الاسم: <strong>${state.user.name}</strong><br>الآيدي: <code>${state.user.id}</code><br>Google: ${state.user.google}`;
+      renderWallet();
+    }
+
+    function submitDeposit() {
+      const amt = Number(depAmt.value || 0);
+      const tx = depTx.value.trim();
+      if (amt < MIN_DEP) return alert('الحد الأدنى للإيداع 1,000 ل.س جديد.');
+      if (!tx) return alert('يرجى إدخال رقم العملية.');
+      state.deposits.push({ tx, amt, status: 'تمت التعبئة (تجريبي)' });
+      state.playable += amt;
+      depTx.value = '';
+      save();
+      alert('تم تسجيل الطلب وتعبئة الرصيد التجريبي.');
+    }
+
+    function requestWithdraw() {
+      if (state.withdrawable < MIN_WD) return;
+      alert('تم إرسال طلب السحب للمراجعة اليدوية. للتواصل: 0996254217');
+    }
+
+    const GAMES = [
+      { id:'chicken', name:'تشيكن رود', meta:'8 خطوات • 8.00x', cost:100, mult:1.4 },
+      { id:'box', name:'علب الجوائز', meta:'برونز/فضة/ذهب', cost:100, mult:1.6 },
+      { id:'crash', name:'كراش', meta:'سقف 10x', cost:100, mult:1.7 },
+      { id:'wheel', name:'دولاب الحظ', meta:'موزون / أمان', cost:100, mult:1.5 },
+      { id:'shoot', name:'التصويب', meta:'30s • Combo', cost:100, mult:1.5 },
+      { id:'shield', name:'Shield Breaker', meta:'دروع • 2.5x', cost:150, mult:1.4 }
+    ];
+
+    function renderGames() {
+      gamesList.innerHTML = GAMES.map(g => `
+        <div class="card" style="margin:0; background:var(--card2);">
+          <strong>${g.name}</strong>
+          <div class="muted" style="margin:4px 0 8px;">${g.meta} — ${g.cost}</div>
+          <button class="btn blue" style="width:100%" onclick="launchGame('${g.id}', ${g.cost}, ${g.mult})">لعب</button>
+        </div>
+      `).join('');
+    }
+
+    function launchGame(id, cost, mult) {
+      if (id === 'chicken') { chickenBox.style.display = 'block'; return; }
+      if (state.playable < cost) return alert('الرصيد غير كافٍ. أودع 1,000 ل.س جديد عبر شام كاش.');
+      state.playable -= cost;
+      const win = Math.random() < 0.44 ? Math.round(cost * mult) : 0;
+      state.withdrawable += win;
+      save();
+      alert(win ? `ربح +${win} ل.س جديد!` : 'انتهت الجولة دون ربح.');
+    }
+
+    function closeChicken() { chickenBox.style.display = 'none'; cGame = null; }
+
+    function startChicken(stake) {
+      if (state.playable < stake) return alert('الرصيد غير كافٍ.');
+      state.playable -= stake;
+      cGame = { stake, idx: 0, alive: true };
+      stepBtn.disabled = false;
+      cashoutBtn.disabled = true;
+      chickenStatus.textContent = `جولة نشطة برهان ${stake} ل.س جديد.`;
+      renderChickenSteps();
+      save();
+    }
+
+    function renderChickenSteps() {
+      chickenSteps.innerHTML = STEPS.map((m, i) => {
+        let cls = 'step';
+        if (cGame && i < cGame.idx) cls += ' done';
+        if (cGame && !cGame.alive && i === cGame.idx) cls += ' boom';
+        return `<div class="${cls}">#${i+1}<br>${m}x</div>`;
+      }).join('');
+    }
+
+    function nextChickenStep() {
+      if (!cGame || !cGame.alive) return;
+      if (Math.random() < SURVIVAL[cGame.idx]) {
+        cGame.idx++;
+        cashoutBtn.disabled = false;
+        chickenStatus.textContent = `نجاح! المضاعف الحالي ${STEPS[cGame.idx-1]}x.`;
+        if (cGame.idx === STEPS.length) cashoutChicken();
+      } else {
+        cGame.alive = false;
+        stepBtn.disabled = true;
+        cashoutBtn.disabled = true;
+        chickenStatus.textContent = 'اصطدام! انتهت الجولة.';
+      }
+      renderChickenSteps();
+    }
+
+    function cashoutChicken() {
+      if (!cGame || !cGame.alive || cGame.idx === 0) return;
+      const win = Math.round(cGame.stake * STEPS[cGame.idx - 1]);
+      state.withdrawable += win;
+      cGame.alive = false;
+      stepBtn.disabled = true;
+      cashoutBtn.disabled = true;
+      chickenStatus.textContent = `تم السحب! أُضيف +${win} ل.س جديد للقابل للسحب.`;
+      save();
+    }
+
+    initAuthId();
+    renderGames();
+    if (state.user) {
+      walletBar.style.display = 'block';
+      bottomNav.style.display = 'flex';
+      showTab('games');
+      renderWallet();
+    }
+  </script>
+</body>
+</html>
